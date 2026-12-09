@@ -31,21 +31,76 @@ After the package is accepted into MELPA, install it with `M-x package-install R
              unmount-eject-all unmount-unmount-all))
 ```
 
-### From GitHub with use-package (Emacs 30 and newer)
+### From GitHub with use-package and package-vc
+
+Emacs 30 and newer let `use-package` install a package straight from its Git repository with the `:vc` keyword.
+This example installs the newest commit, binds keys, and turns off the confirmation prompt.
 
 ```elisp
 (use-package unmount
-  :vc (:url "https://github.com/MooersLab/unmount-el" :rev :newest)
+  :vc (:url "https://github.com/MooersLab/unmount-el"
+       :rev :newest)
   :commands (unmount-list-drives unmount-eject unmount-unmount
-             unmount-eject-all unmount-unmount-all))
+             unmount-eject-all unmount-unmount-all)
+  :bind (("C-c u l" . unmount-list-drives)
+         ("C-c u e" . unmount-eject)
+         ("C-c u E" . unmount-eject-all)
+         ("C-c u u" . unmount-unmount)
+         ("C-c u U" . unmount-unmount-all))
+  :custom
+  (unmount-confirm t)
+  (unmount-include-disk-images t)
+  (unmount-force nil))
 ```
 
-### With straight.el
+To pin a release instead of the newest commit, replace `:rev :newest` with a tag such as `:rev "v0.1.0"`.
+Run `M-x package-vc-upgrade RET unmount RET` to pull later changes.
+
+Emacs 29 has `package-vc-install` but not the `:vc` keyword.
+Install the package once with the command below, and then use the MELPA style `use-package` form without `:ensure`.
+
+```elisp
+(unless (package-installed-p 'unmount)
+  (package-vc-install "https://github.com/MooersLab/unmount-el"))
+```
+
+### From GitHub with straight.el
+
+First install straight.el with the bootstrap code from its [README](https://github.com/radian-software/straight.el#getting-started).
+Then install the package with `straight-use-package`.
 
 ```elisp
 (straight-use-package
  '(unmount :type git :host github :repo "MooersLab/unmount-el"))
 ```
+
+### From GitHub with use-package and straight.el
+
+If you use straight.el as the back end for `use-package`, give the recipe to the `:straight` keyword.
+
+```elisp
+(straight-use-package 'use-package)
+
+(use-package unmount
+  :straight (unmount :type git
+                     :host github
+                     :repo "MooersLab/unmount-el"
+                     :files ("unmount.el"))
+  :commands (unmount-list-drives unmount-eject unmount-unmount
+             unmount-eject-all unmount-unmount-all)
+  :bind (("C-c u l" . unmount-list-drives)
+         ("C-c u e" . unmount-eject)
+         ("C-c u E" . unmount-eject-all)
+         ("C-c u u" . unmount-unmount)
+         ("C-c u U" . unmount-unmount-all))
+  :custom
+  (unmount-confirm t)
+  (unmount-include-disk-images t)
+  (unmount-force nil))
+```
+
+If you set `straight-use-package-by-default` to `t`, you can write `:straight (:host github :repo "MooersLab/unmount-el")` instead of the full recipe.
+Run `M-x straight-pull-package RET unmount RET` and then `M-x straight-rebuild-package RET unmount RET` to update the package.
 
 ### By hand
 
